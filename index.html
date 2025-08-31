@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>JP Residency - Registration & Booking</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Firebase compat libs (simple to use inside single HTML file) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDyty-R7Ne4H2hS-CMYUx0xmlm9oLI7koY",
+  authDomain: "jp-residency-70cbf.firebaseapp.com",
+  databaseURL: "https://jp-residency-70cbf-default-rtdb.firebaseio.com",
+  projectId: "jp-residency-70cbf",
+  storageBucket: "jp-residency-70cbf.firebasestorage.app",
+  messagingSenderId: "1084521996397",
+  appId: "1:1084521996397:web:c84888677e1009e9049f64",
+  measurementId: "G-Z7VCTVRQ8Z"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+  <style>
+    :root{
+      --card-bg: rgba(255,255,255,0.04);
+      --accent: #06b6d4;
+      --accent2: #0ea5a3;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter, Arial, sans-serif;
+      background: linear-gradient(135deg,#0f172a 0%, #0b2545 40%, #0a2a2f 100%);
+      color:#e6eef0;
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      padding:18px; text-align:center; font-weight:800;
+      background: linear-gradient(90deg,var(--accent),var(--accent2));
+      color:#012;
+      box-shadow:0 6px 20px rgba(0,0,0,.2);
+      position:sticky; top:0; z-index:10;
+    }
+    header h1{ margin:0; font-size:18px; color:#fff; }
+    .wrap{ max-width:980px; margin:22px auto; padding:12px; }
+    .card{ background:var(--card-bg); border-radius:12px; padding:18px; box-shadow:0 8px 30px rgba(2,6,23,.35); margin-bottom:18px; }
+    .center{ text-align:center; }
+    button{ background:linear-gradient(90deg,var(--accent),var(--accent2)); color:white; border:0; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700 }
+    button.ghost{ background:#fff; color:#042f2e; border:1px solid rgba(255,255,255,0.08) }
+    input,select,textarea{ width:100%; padding:10px; margin-top:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:rgba(0,0,0,0.25); color:#fff }
+    label{ display:block; margin-top:12px; font-weight:700; font-size:14px }
+    .row{ display:grid; gap:12px; }
+    @media(min-width:720px){ .row.cols-2{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    table{ width:100%; border-collapse:collapse; margin-top:12px; background:white; color:#000 }
+    th,td{ border:1px solid #ddd; padding:8px; text-align:center }
+    th{ background:#06b6d4; color:#fff }
+    .hidden{ display:none !important; }
+    .hint{ color:#c7f0f5; font-size:13px }
+    img.thumb{ max-width:220px; border-radius:8px; display:block; margin-top:8px }
+  </style>
+</head>
+<body>
+  <header><h1>JP RESIDENCY GUEST REGISTRATION AND BOOKING FORM</h1></header>
+
+  <div class="wrap">
+    <!-- HOME -->
+    <section id="homeCard" class="card center">
+      <h2 style="margin:6px 0 10px">Welcome</h2>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button id="btnNew">New Registration</button>
+        <button id="btnAlready" class="ghost">Already Registered</button>
+      </div>
+      <p class="hint" style="margin-top:10px">Owner password is confidential (set to <b>AMS</b> in code) — not shown on this page.</p>
+    </section>
+
+    <!-- NEW REGISTRATION -->
+    <section id="newCard" class="card hidden">
+      <h2 class="center">New Registration</h2>
+      <form id="regForm">
+        <fieldset style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)">
+          <legend style="font-weight:800">Personal Information</legend>
+          <div class="row cols-2">
+            <div>
+              <label for="fullName">Full Name</label>
+              <input id="fullName" required placeholder="Full name (will be uppercase)"/>
+            </div>
+            <div>
+              <label for="gender">Gender</label>
+              <select id="gender"><option>Male</option><option>Female</option><option>Other</option></select>
+            </div>
+          </div>
+
+          <div class="row cols-2">
+            <div>
+              <label for="phone">Phone</label>
+              <input id="phone" placeholder="Any text allowed"/>
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input id="email" placeholder="Any text allowed"/>
+            </div>
+          </div>
+
+          <label for="address">Address</label>
+          <textarea id="address" placeholder="Address"></textarea>
+        </fieldset>
+
+        <fieldset style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); margin-top:12px">
+          <legend style="font-weight:800">ID Proof (Choose one)</legend>
+          <div class="row cols-2">
+            <div>
+              <label for="idType">ID Type</label>
+              <select id="idType"><option>Aadhar Card</option><option>PAN Card</option><option>Passport</option><option>Driving Licence</option></select>
+            </div>
+            <div>
+              <label for="idNumber">ID Number</label>
+              <input id="idNumber" placeholder="Any text allowed" />
+            </div>
+          </div>
+
+          <div class="row cols-2">
+            <div>
+              <label for="aadFile">Upload Aadhaar Card Image (required)</label>
+              <input id="aadFile" type="file" accept="image/*" />
+              <img id="aadPreview" class="thumb hidden" alt="aadhaar preview"/>
+            </div>
+            <div>
+              <label for="signFile">Upload Signature Image (required)</label>
+              <input id="signFile" type="file" accept="image/*" />
+              <img id="signPreview" class="thumb hidden" alt="signature preview"/>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); margin-top:12px">
+          <legend style="font-weight:800">Room Details</legend>
+          <div class="row cols-2">
+            <div>
+              <label for="dateOfLiving">Date of Living</label>
+              <input id="dateOfLiving" type="date"/>
+            </div>
+            <div>
+              <label for="guests">Number of Guests</label>
+              <select id="guests"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); margin-top:12px">
+          <legend style="font-weight:800">Payment Details</legend>
+          <div class="row cols-2">
+            <div>
+              <label for="rent">Room Rent Per Month (₹)</label>
+              <input id="rent" type="number" min="0"/>
+            </div>
+            <div>
+              <label for="advance">Advance Paid (₹)</label>
+              <input id="advance" type="number" min="0"/>
+            </div>
+          </div>
+          <label for="meter">Previous Electric Meter Reading</label>
+          <input id="meter" type="number" min="0"/>
+        </fieldset>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+          <button type="button" id="cancelReg" class="ghost">Cancel</button>
+          <button type="submit" id="submitReg">Submit Details</button>
+        </div>
+        <p id="regMsg" class="hint"></p>
+      </form>
+    </section>
+
+    <!-- CONFIRMATION PAGE (after submit) -->
+    <section id="confirmCard" class="card hidden center">
+      <div class="big uppercase" id="welcomeText"></div>
+      <p id="regNumberText" style="font-weight:800"></p>
+
+      <div style="max-width:480px;margin:auto;text-align:left">
+        <label for="setPass">Create 4-digit Password</label>
+        <input id="setPass" maxlength="4" placeholder="4 digits"/>
+        <label for="confirmPhone">Re-enter Phone Number</label>
+        <input id="confirmPhone" placeholder="Re-enter phone"/>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+          <button id="btnSavePass">Save & Continue</button>
+          <button id="btnCancelConfirm" class="ghost">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUCCESS (after password saved) -->
+    <section id="successCard" class="card hidden center">
+      <div class="big uppercase" id="successWelcome"></div>
+      <p class="big">YOUR REGISTRATION NUMBER IS <span id="successReg"></span></p>
+      <p class="hint">Send your details to the owner (password is not sent).</p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button id="btnSendOwner">Send Details to Owner (WhatsApp)</button>
+        <button id="btnFinish" class="ghost">Finish</button>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="loginCard" class="card hidden">
+      <h2 class="center">Already Registered</h2>
+      <div style="max-width:480px;margin:auto">
+        <label>Registration Number</label>
+        <input id="loginReg" placeholder="e.g., 1234"/>
+        <label>Password</label>
+        <input id="loginPass" type="password" placeholder="Your password"/>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+          <button id="btnLogin">Login</button>
+          <button id="btnBackLogin" class="ghost">Back</button>
+        </div>
+        <p id="loginMsg" class="hint"></p>
+      </div>
+    </section>
+
+    <!-- USER DASHBOARD -->
+    <section id="userCard" class="card hidden">
+      <h2 id="userWelcome"></h2>
+      <pre id="userDetails" style="white-space:pre-wrap; text-align:left"></pre>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button id="btnSendOwnerFromUser" class="ghost">Send My Details to Owner</button>
+        <button id="btnLogoutUser" class="ghost">Logout</button>
+      </div>
+      <div id="userImages" style="display:flex;gap:12px; margin-top:12px"></div>
+    </section>
+
+    <!-- OWNER DASHBOARD -->
+    <section id="ownerCard" class="card hidden">
+      <h2 class="center">Owner Dashboard (AMS)</h2>
+      <div style="overflow:auto">
+        <table id="ownerTable">
+          <thead><tr><th>RegNo</th><th>Name</th><th>Phone</th><th>Email</th><th>ID No</th><th>Rent</th><th>Advance</th><th>Jan-Dec Status (editable)</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+        <button id="btnOwnerSave">Update Changes</button>
+        <button id="btnOwnerSendAll" class="ghost">Send All to Owner (WhatsApp)</button>
+        <button id="btnLogoutOwner" class="ghost">Logout</button>
+      </div>
+    </section>
+
+    <footer style="text-align:center;margin-top:12px" class="hint">Data stored in your Firebase project (cloud) — works across devices</footer>
+  </div>
+
+<script>
+/* ====================== FIREBASE CONFIG & INIT ====================== */
+/* Using your provided Firebase config — replace if you want another project */
+const firebaseConfig = {
+  apiKey: "AIzaSyDyty-R7Ne4H2hS-CMYUx0xmlm9oLI7koY",
+  authDomain: "jp-residency-70cbf.firebaseapp.com",
+  databaseURL: "https://jp-residency-70cbf-default-rtdb.firebaseio.com/",
+  projectId: "jp-residency-70cbf",
+  storageBucket: "jp-residency-70cbf.appspot.com",
+  messagingSenderId: "1084521996397",
+  appId: "1:1084521996397:web:c84888677e1009e9049f64"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const storage = firebase.storage();
+
+/* ======================= UTILS & UI ======================= */
+const OWNER_PASS = "AMS"; // do NOT show this on home page
+function $(id){ return document.getElementById(id); }
+function show(sectionId){
+  ['homeCard','newCard','confirmCard','successCard','loginCard','userCard','ownerCard'].forEach(k=>$(k).classList.add('hidden'));
+  $(sectionId).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* file preview */
+function previewFile(file, imgEl){
+  if(!file){ imgEl.classList.add('hidden'); imgEl.src=''; return; }
+  const r = new FileReader();
+  r.onload = ()=>{ imgEl.src = r.result; imgEl.classList.remove('hidden'); };
+  r.readAsDataURL(file);
+}
+$('aadFile').addEventListener('change', e=> previewFile(e.target.files[0], $('aadPreview')));
+$('signFile').addEventListener('change', e=> previewFile(e.target.files[0], $('signPreview')));
+
+/* keep last regNo for after page */
+let lastReg = null;
+
+/* ======================= UNIQUE 4-digit REG GENERATOR ======================= */
+async function genUniqueReg4(){
+  // try until a unique 4-digit found
+  while(true){
+    const r = String(Math.floor(1000 + Math.random()*9000));
+    const snap = await db.ref('users/'+r).once('value');
+    if(!snap.exists()) return r;
+  }
+}
+
+/* ======================= SUBMIT REGISTRATION ======================= */
+$('regForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  $('regMsg').innerText = 'Submitting... Please wait.';
+  try{
+    // validate mandatory images
+    if(!$('aadFile').files[0] || !$('signFile').files[0]) { alert('Please upload Aadhaar and Signature images (required).'); $('regMsg').innerText=''; return; }
+    const name = ($('fullName').value || '').trim().toUpperCase();
+    if(!name){ alert('Enter full name'); $('regMsg').innerText=''; return; }
+
+    // collect data
+    const data = {
+      name,
+      gender: $('gender').value,
+      phone: $('phone').value || '',
+      email: $('email').value || '',
+      address: $('address').value || '',
+      idType: $('idType').value,
+      idNumber: $('idNumber').value || '',
+      dateOfLiving: $('dateOfLiving').value || '',
+      guests: $('guests').value || '1',
+      rent: $('rent').value || '',
+      advance: $('advance').value || '',
+      meter: $('meter').value || '',
+      createdAt: Date.now()
+    };
+
+    // generate unique reg
+    const regNo = await genUniqueReg4();
+
+    // upload images to storage
+    const aadFile = $('aadFile').files[0];
+    const signFile = $('signFile').files[0];
+    const aadRef = storage.ref('aadhaar/' + regNo + '_' + Date.now() + '_' + aadFile.name);
+    const signRef = storage.ref('signature/' + regNo + '_' + Date.now() + '_' + signFile.name);
+
+    const aadSnap = await aadRef.put(aadFile);
+    data.aadhaarUrl = await aadSnap.ref.getDownloadURL();
+
+    const signSnap = await signRef.put(signFile);
+    data.signUrl = await signSnap.ref.getDownloadURL();
+
+    // init payments Jan-Dec for current year
+    const year = new Date().getFullYear();
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    data.payments = {};
+    months.forEach(m => data.payments[m + ' ' + year] = { rent: data.rent || '', status: 'Not Done' });
+
+    // password empty for now; will be set on confirm page
+    data.password = '';
+
+    // save to RTDB under users/{regNo}
+    await db.ref('users/' + regNo).set(data);
+
+    // finished
+    lastReg = regNo;
+    $('regMsg').innerText = '';
+    $('welcomeText').innerText = `WELCOME MR. ${name} TO JP RESIDENCY`;
+    $('regNumberText').innerText = `YOUR REGISTRATION NUMBER IS ${regNo}`;
+    show('confirmCard');
+
+  }catch(err){
+    console.error(err);
+    alert('Error during submission: ' + err.message);
+    $('regMsg').innerText = '';
+  }
+});
+
+/* cancel new */
+$('cancelReg').addEventListener('click', ()=> show('homeCard'));
+
+/* ======================= CONFIRM: SAVE PASSWORD ======================= */
+$('btnSavePass').addEventListener('click', async ()=>{
+  const pass = $('setPass').value.trim();
+  const phoneConfirm = $('confirmPhone').value.trim();
+  if(!lastReg){ alert('No registration to confirm'); return; }
+  if(!/^\d{4}$/.test(pass)){ alert('Password should be exactly 4 digits'); return; }
+  // ensure phone matches
+  const rec = (await db.ref('users/' + lastReg).once('value')).val();
+  if(rec && rec.phone && phoneConfirm && rec.phone !== phoneConfirm){ if(!confirm('Phone does not match original. Continue anyway?')) return; }
+  // update password
+  await db.ref('users/' + lastReg + '/password').set(pass);
+  // show success
+  $('successWelcome').innerText = `WELCOME MR. ${rec.name || ''} TO JP RESIDENCY`;
+  $('successReg').innerText = lastReg;
+  show('successCard');
+});
+
+/* cancel confirm */
+$('btnCancelConfirm').addEventListener('click', ()=>{
+  lastReg = null; show('homeCard');
+});
+
+/* send details to owner from success */
+$('btnSendOwner').addEventListener('click', async ()=>{
+  if(!lastReg) return alert('No registration found');
+  const snap = await db.ref('users/' + lastReg).once('value');
+  const r = snap.val();
+  if(!r) return alert('Record not found');
+  const msg = `JP Residency - New Guest\nRegNo: ${lastReg}\nName: ${r.name}\nPhone: ${r.phone}\nEmail: ${r.email}\nID: ${r.idType} ${r.idNumber}\nRent: ${r.rent}\nAdvance: ${r.advance}`;
+  window.open('https://wa.me/919942823314?text=' + encodeURIComponent(msg), '_blank');
+});
+
+/* finish button */
+$('btnFinish').addEventListener('click', ()=> { lastReg = null; show('homeCard'); });
+
+/* ======================= LOGIN ======================= */
+$('btnAlready').addEventListener('click', ()=> show('loginCard'));
+$('btnNew').addEventListener('click', ()=> show('newCard'));
+$('btnBackLogin').addEventListener('click', ()=> show('homeCard'));
+
+$('btnLogin').addEventListener('click', async ()=>{
+  const reg = $('loginReg').value.trim();
+  const pass = $('loginPass').value;
+  if(!reg){ $('loginMsg').innerText = 'Enter registration number'; return; }
+  // owner login
+  if(pass === OWNER_PASS){
+    // load owner table
+    await loadOwnerTable();
+    show('ownerCard');
+    return;
+  }
+  // normal user login
+  const snap = await db.ref('users/' + reg).once('value');
+  if(!snap.exists()){ alert('Registration not found'); return; }
+  const data = snap.val();
+  if(data.password !== pass){ alert('Incorrect password'); return; }
+  // show user view
+  $('userWelcome').innerText = `WELCOME MR. ${ (data.name || '').toUpperCase() }`;
+  let detailsText = '';
+  detailsText += `REGISTRATION NUMBER: ${reg}\n`;
+  detailsText += `FULL NAME: ${data.name}\n`;
+  detailsText += `GENDER: ${data.gender || ''}\n`;
+  detailsText += `PHONE: ${data.phone}\n`;
+  detailsText += `EMAIL: ${data.email}\n`;
+  detailsText += `ADDRESS: ${data.address}\n`;
+  detailsText += `ID: ${data.idType} ${data.idNumber}\n`;
+  detailsText += `DATE OF LIVING: ${data.dateOfLiving}\n`;
+  detailsText += `GUESTS: ${data.guests}\n`;
+  detailsText += `RENT: ${data.rent}\n`;
+  detailsText += `ADVANCE: ${data.advance}\n`;
+  detailsText += `PREV METER: ${data.meter}\n`;
+  $('userDetails').innerText = detailsText;
+
+  // images
+  const imgs = [];
+  if(data.aadhaarUrl) imgs.push(`<div style="margin-right:12px"><b>Aadhaar</b><br><img src="${data.aadhaarUrl}" style="max-width:180px"></div>`);
+  if(data.signUrl) imgs.push(`<div><b>Signature</b><br><img src="${data.signUrl}" style="max-width:180px"></div>`);
+  $('userImages').innerHTML = imgs.join('');
+
+  show('userCard');
+});
+
+/* send from user view */
+$('btnSendOwnerFromUser').addEventListener('click', async ()=>{
+  // try to find reg from userDetails (first line)
+  const text = $('userDetails').innerText || '';
+  const m = text.match(/REGISTRATION NUMBER:\s*(\d{4,})/);
+  if(!m) return alert('Reg no not found');
+  const reg = m[1];
+  const snap = await db.ref('users/' + reg).once('value');
+  if(!snap.exists()) return alert('Record missing');
+  const r = snap.val();
+  const msg = `JP Residency - Guest Details\nRegNo: ${reg}\nName: ${r.name}\nPhone: ${r.phone}\nEmail: ${r.email}\nID: ${r.idType} ${r.idNumber}\nRent: ${r.rent}\nAdvance: ${r.advance}`;
+  window.open('https://wa.me/919942823314?text=' + encodeURIComponent(msg), '_blank');
+});
+
+/* logout user */
+$('btnLogoutUser').addEventListener('click', ()=> show('homeCard'));
+
+/* ======================= OWNER: LOAD TABLE ======================= */
+async function loadOwnerTable(){
+  const tbody = document.querySelector('#ownerTable tbody');
+  tbody.innerHTML = '<tr><td colspan="9">Loading...</td></tr>';
+  const snap = await db.ref('users').once('value');
+  tbody.innerHTML = '';
+  if(!snap.exists()){ tbody.innerHTML = '<tr><td colspan="9">No records</td></tr>'; return; }
+  snap.
